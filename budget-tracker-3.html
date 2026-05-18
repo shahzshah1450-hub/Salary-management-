@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>میرا بجٹ پلان</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Baloo+Bhai+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --accent: #f7c948;
+    --accent2: #4ade80;
+    --accent3: #f87171;
+    --accent4: #60a5fa;
+    --text: #f0f0f0;
+    --muted: #8a8fa8;
+    --border: #2e3250;
+    --savings: #4ade80;
+    --danger: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Baloo Bhai 2', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 30px 0 20px;
+    position: relative;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -1px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* Salary Input Section */
+  .salary-section {
+    background: linear-gradient(135deg, #1e2235, #252a40);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .salary-section::before {
+    content: '₨';
+    position: absolute;
+    right: -10px;
+    top: -20px;
+    font-size: 120px;
+    color: rgba(247,201,72,0.05);
+    font-weight: 800;
+  }
+  .salary-section label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-align: right;
+  }
+  .salary-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .salary-input-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .salary-input-row input:focus {
+    border-color: var(--accent);
+  }
+  .rs-label {
+    color: var(--accent);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  /* Summary Bar */
+  .summary-bar {
+    background: var(--card2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border: 1px solid var(--border);
+  }
+  .sum-item { text-align: center; flex: 1; min-width: 80px; }
+  .sum-item .val {
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .sum-item .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .sum-total .val { color: var(--accent); }
+  .sum-spent .val { color: var(--accent3); }
+  .sum-savings .val { color: var(--accent2); }
+  .sum-left .val { color: var(--accent4); }
+
+  /* Progress Bar */
+  .progress-wrap {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    background: var(--bg);
+    border-radius: 100px;
+    height: 14px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+    position: relative;
+  }
+  .progress-bar-fill.over {
+    background: linear-gradient(90deg, var(--accent3), #ff4444);
+  }
+
+  /* Section Title */
+  .section-title {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    padding-right: 4px;
+  }
+
+  /* Budget Cards */
+  .cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .budget-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .budget-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .budget-card.savings-card {
+    border-color: rgba(74, 222, 128, 0.3);
+    background: linear-gradient(135deg, #1a2a1e, #1a1d27);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .card-icon-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .card-name {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .card-name-input {
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 3px 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    outline: none;
+    width: 130px;
+    text-align: right;
+  }
+  .card-icon-input {
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 3px 6px;
+    color: var(--text);
+    font-size: 1.1rem;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    outline: none;
+    width: 48px;
+    text-align: center;
+  }
+  .edit-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+  .edit-btn:hover { color: var(--accent); background: rgba(247,201,72,0.1); }
+  .save-btn {
+    background: rgba(74,222,128,0.15);
+    border: none;
+    color: var(--accent2);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .save-btn:hover { background: rgba(74,222,128,0.3); }
+  .card-suggestion {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Amount Input */
+  .amount-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    min-width: 130px;
+  }
+  .amount-input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+  .amount-input-wrap .rs { color: var(--muted); font-size: 0.85rem; }
+  .amount-input-wrap input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    width: 90px;
+    text-align: right;
+  }
+
+  /* Card mini progress */
+  .card-mini-bar {
+    margin-top: 10px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .card-mini-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.4s;
+  }
+
+  /* Add Custom Card */
+  .add-card-btn {
+    background: none;
+    border: 2px dashed var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    width: 100%;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .add-card-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Add form */
+  .add-form {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-top: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .add-form.open { display: flex; }
+  .add-form input, .add-form select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Baloo Bhai 2', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    text-align: right;
+  }
+  .add-form input:focus, .add-form select:focus {
+    border-color: var(--accent);
+  }
+  .form-row { display: flex; gap: 10px; }
+  .form-row input, .form-row select { flex: 1; }
+  .add-form-btns { display: flex; gap: 10px; }
+  .btn-add {
+    flex: 1;
+    background: var(--accent);
+    color: #0f1117;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 700;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    background: var(--border);
+    color: var(--text);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  /* Delete button */
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+  .delete-btn:hover { color: var(--accent3); }
+
+  /* Advice Box */
+  .advice-box {
+    background: linear-gradient(135deg, #1a2535, #1e2a1e);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-top: 8px;
+  }
+  .advice-box h3 {
+    color: var(--accent4);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .advice-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .advice-list li {
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  .advice-list li span.dot {
+    color: var(--accent2);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Alert */
+  .alert {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--accent3);
+    font-size: 0.85rem;
+    margin-top: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert.show { display: flex; }
+
+  /* Savings highlight */
+  .savings-badge {
+    background: rgba(74,222,128,0.15);
+    color: var(--accent2);
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* Emoji icon bg colors */
+  .ic-1 { background: rgba(247,201,72,0.15); }
+  .ic-2 { background: rgba(248,113,113,0.15); }
+  .ic-3 { background: rgba(74,222,128,0.15); }
+  .ic-4 { background: rgba(96,165,250,0.15); }
+  .ic-5 { background: rgba(196,141,255,0.15); }
+  .ic-6 { background: rgba(251,146,60,0.15); }
+
+  /* Salary Increase Calculator */
+  .increase-section {
+    background: linear-gradient(135deg, #1a2535, #1e2a35);
+    border: 1px solid rgba(96,165,250,0.25);
+    border-radius: 20px;
+    padding: 22px;
+    margin-top: 24px;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .increase-section::before {
+    content: '📈';
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    font-size: 2rem;
+    opacity: 0.15;
+  }
+  .increase-section h3 {
+    color: var(--accent4);
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+    font-weight: 800;
+  }
+  .increase-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .increase-input-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 2px solid rgba(96,165,250,0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--accent4);
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .increase-input-row input:focus {
+    border-color: var(--accent4);
+  }
+  .increase-diff-badge {
+    background: rgba(74,222,128,0.15);
+    color: var(--accent2);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .increase-diff-badge.negative {
+    background: rgba(248,113,113,0.15);
+    color: var(--accent3);
+  }
+
+  /* Distribution breakdown */
+  .distribution-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .dist-row:hover { border-color: var(--accent4); }
+  .dist-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dist-icon { font-size: 1.1rem; }
+  .dist-name { font-size: 0.88rem; color: var(--text); font-weight: 600; }
+  .dist-pct { font-size: 0.72rem; color: var(--muted); }
+  .dist-right { text-align: left; }
+  .dist-amount { font-size: 1rem; font-weight: 800; color: var(--accent4); }
+  .dist-change {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .dist-change.up { color: var(--accent2); }
+  .dist-change.down { color: var(--accent3); }
+  .dist-change.same { color: var(--muted); }
+
+  .apply-btn {
+    width: 100%;
+    margin-top: 14px;
+    background: linear-gradient(135deg, var(--accent4), #3b82f6);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    color: #fff;
+    font-weight: 800;
+    font-family: 'Baloo Bhai 2', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .apply-btn:hover { opacity: 0.9; }
+  .apply-btn:active { transform: scale(0.98); }
+
+  @media (min-width: 480px) {
+    body { padding: 24px 24px 60px; max-width: 520px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💸 میرا بجٹ</h1>
+  <p>Salary control — step by step</p>
+</div>
+
+<!-- Salary Input -->
+<div class="salary-section">
+  <label>ماہانہ تنخواہ (Monthly Salary)</label>
+  <div class="salary-input-row">
+    <div class="rs-label">₨</div>
+    <input type="number" id="salaryInput" placeholder="40000" value="40000" oninput="recalculate()">
+  </div>
+</div>
+
+<!-- Summary Bar -->
+<div class="summary-bar">
+  <div class="sum-item sum-total">
+    <div class="val" id="sumTotal">₨40,000</div>
+    <div class="lbl">کل تنخواہ</div>
+  </div>
+  <div class="sum-item sum-spent">
+    <div class="val" id="sumSpent">₨0</div>
+    <div class="lbl">کل خرچ</div>
+  </div>
+  <div class="sum-item sum-savings">
+    <div class="val" id="sumSavings">₨0</div>
+    <div class="lbl">بچت</div>
+  </div>
+  <div class="sum-item sum-left">
+    <div class="val" id="sumLeft">₨40,000</div>
+    <div class="lbl">باقی</div>
+  </div>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span id="progressPct">0% خرچ ہوا</span>
+    <span id="progressLeft">100% باقی</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- Budget Cards -->
+<div class="section-title">خرچوں کی ترتیب</div>
+<div class="cards-grid" id="cardsGrid"></div>
+
+<!-- Add Custom Card -->
+<button class="add-card-btn" onclick="toggleAddForm()">
+  ＋ نیا خرچہ شامل کریں
+</button>
+
+<div class="add-form" id="addForm">
+  <div class="form-row">
+    <input type="text" id="newName" placeholder="خرچے کا نام (مثلاً: بجلی)" />
+    <input type="text" id="newIcon" placeholder="🏠 Emoji" style="max-width:80px; text-align:center;" />
+  </div>
+  <input type="number" id="newAmount" placeholder="رقم (مثلاً: 2000)" />
+  <div class="add-form-btns">
+    <button class="btn-add" onclick="addCustomCard()">شامل کریں ✓</button>
+    <button class="btn-cancel" onclick="toggleAddForm()">منسوخ</button>
+  </div>
+</div>
+
+<!-- Over budget alert -->
+<div class="alert" id="overAlert">
+  ⚠️ بجٹ سے زیادہ خرچ ہو رہا ہے! کچھ کم کریں۔
+</div>
+
+<!-- Salary Increase Calculator -->
+<div class="increase-section" id="increaseSection">
+  <h3>📈 تنخواہ بڑھے تو کیا کریں؟</h3>
+  <div class="increase-input-row">
+    <div class="rs-label" style="color:var(--accent4);">₨</div>
+    <input type="number" id="newSalaryInput" placeholder="نئی تنخواہ لکھیں..." oninput="calcIncrease()" />
+    <div class="increase-diff-badge" id="diffBadge" style="display:none"></div>
+  </div>
+  <div class="distribution-grid" id="distributionGrid"></div>
+  <button class="apply-btn" id="applyBtn" style="display:none" onclick="applyNewSalary()">
+    ✅ یہ تنخواہ لاگو کریں
+  </button>
+</div>
+
+<!-- Advice -->
+<div class="advice-box" style="margin-top:24px;">
+  <h3>🧠 مشورے — آپ کے لیے</h3>
+  <ul class="advice-list" id="adviceList"></ul>
+</div>
+
+<script>
+// Default categories
+let categories = [
+  { id: 1, name: 'امی + بیوی', icon: '👨‍👩‍👦', suggested: 12000, amount: 12000, color: '#f7c948', ic: 'ic-1', fixed: true },
+  { id: 2, name: 'پیٹرول', icon: '⛽', suggested: 5000, amount: 5000, color: '#f87171', ic: 'ic-2', fixed: true },
+  { id: 3, name: 'بچت (پہلے نکالو!)', icon: '💰', suggested: 5000, amount: 5000, color: '#4ade80', ic: 'ic-3', fixed: false, isSavings: true },
+  { id: 4, name: 'بیوی میڈیکل', icon: '🏥', suggested: 4000, amount: 4000, color: '#f87171', ic: 'ic-2', fixed: false },
+  { id: 5, name: 'گھر گروسری', icon: '🛒', suggested: 6000, amount: 6000, color: '#60a5fa', ic: 'ic-4', fixed: false },
+  { id: 6, name: 'دوست آؤٹنگ', icon: '👬', suggested: 2500, amount: 2500, color: '#c48dff', ic: 'ic-5', fixed: false },
+  { id: 7, name: 'فیملی پارٹی', icon: '🎉', suggested: 3000, amount: 3000, color: '#fb923c', ic: 'ic-6', fixed: false },
+  { id: 8, name: 'ذاتی خرچ', icon: '🧴', suggested: 2500, amount: 2500, color: '#60a5fa', ic: 'ic-4', fixed: false },
+];
+
+let nextId = 100;
+
+function getSalary() {
+  return parseFloat(document.getElementById('salaryInput').value) || 0;
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const salary = getSalary();
+  grid.innerHTML = '';
+
+  categories.forEach(cat => {
+    const pct = salary > 0 ? Math.min((cat.amount / salary) * 100, 100) : 0;
+    const isSavings = cat.isSavings;
+
+    const card = document.createElement('div');
+    card.className = 'budget-card' + (isSavings ? ' savings-card' : '');
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-icon-name">
+          <div class="card-icon ${cat.ic}" style="font-size:1.4rem">${cat.icon}</div>
+          <div>
+            <div class="card-name">${cat.name}
+              ${isSavings ? '<span class="savings-badge">پہلے نکالو</span>' : ''}
+            </div>
+            <div class="card-suggestion">تجویز: ₨${cat.suggested.toLocaleString()}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="amount-input-wrap">
+            <input type="number" value="${cat.amount}" data-id="${cat.id}"
+              onchange="updateAmount(${cat.id}, this.value)"
+              oninput="updateAmount(${cat.id}, this.value)" />
+            <span class="rs">₨</span>
+          </div>
+          ${!cat.fixed ? `<button class="delete-btn" onclick="deleteCard(${cat.id})">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="card-mini-bar">
+        <div class="card-mini-fill" style="width:${pct}%; background:${cat.color};"></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateAmount(id, val) {
+  const cat = categories.find(c => c.id === id);
+  if (cat) {
+    cat.amount = parseFloat(val) || 0;
+    recalculate();
+  }
+}
+
+function deleteCard(id) {
+  categories = categories.filter(c => c.id !== id);
+  recalculate();
+}
+
+function toggleAddForm() {
+  const form = document.getElementById('addForm');
+  form.classList.toggle('open');
+}
+
+function addCustomCard() {
+  const name = document.getElementById('newName').value.trim();
+  const icon = document.getElementById('newIcon').value.trim() || '📌';
+  const amount = parseFloat(document.getElementById('newAmount').value) || 0;
+  if (!name) return;
+
+  const ics = ['ic-1','ic-2','ic-3','ic-4','ic-5','ic-6'];
+  const colors = ['#f7c948','#f87171','#4ade80','#60a5fa','#c48dff','#fb923c'];
+  const idx = nextId % 6;
+
+  categories.push({
+    id: nextId++,
+    name, icon,
+    suggested: amount,
+    amount,
+    color: colors[idx],
+    ic: ics[idx],
+    fixed: false
+  });
+
+  document.getElementById('newName').value = '';
+  document.getElementById('newIcon').value = '';
+  document.getElementById('newAmount').value = '';
+  document.getElementById('addForm').classList.remove('open');
+  recalculate();
+}
+
+function recalculate() {
+  const salary = getSalary();
+  const savingsCat = categories.find(c => c.isSavings);
+  const savings = savingsCat ? savingsCat.amount : 0;
+  const total = categories.reduce((s, c) => s + c.amount, 0);
+  const left = salary - total;
+  const pct = salary > 0 ? Math.min((total / salary) * 100, 100) : 0;
+
+  document.getElementById('sumTotal').textContent = '₨' + salary.toLocaleString();
+  document.getElementById('sumSpent').textContent = '₨' + total.toLocaleString();
+  document.getElementById('sumSavings').textContent = '₨' + savings.toLocaleString();
+  document.getElementById('sumLeft').textContent = (left >= 0 ? '₨' : '-₨') + Math.abs(left).toLocaleString();
+  document.getElementById('progressPct').textContent = Math.round(pct) + '% خرچ ہوا';
+  document.getElementById('progressLeft').textContent = Math.max(0, Math.round(100 - pct)) + '% باقی';
+
+  const fill = document.getElementById('progressFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('over', total > salary);
+
+  const alert = document.getElementById('overAlert');
+  alert.classList.toggle('show', total > salary);
+
+  updateAdvice(salary, total, savings, left);
+  renderCards();
+}
+
+function updateAdvice(salary, total, savings, left) {
+  const list = document.getElementById('adviceList');
+  const tips = [];
+
+  const savingsPct = salary > 0 ? (savings / salary) * 100 : 0;
+
+  if (savings === 0) {
+    tips.push('بچت بالکل صفر ہے — کم از کم ₨2,000 ضرور الگ کریں');
+  } else if (savingsPct < 10) {
+    tips.push(`بچت صرف ${Math.round(savingsPct)}% ہے — کوشش کریں 15% تک لے جائیں`);
+  } else {
+    tips.push(`بہت خوب! ${Math.round(savingsPct)}% بچت ہو رہی ہے — 1 سال میں ₨${(savings*12).toLocaleString()} جمع ہوں گے 🎯`);
+  }
+
+  if (left < 0) {
+    tips.push(`بجٹ ₨${Math.abs(left).toLocaleString()} سے زیادہ ہے — کوئی ایک خرچ کم کریں`);
+  } else if (left > 2000) {
+    tips.push(`₨${left.toLocaleString()} بچ رہے ہیں — انہیں بھی بچت میں ڈال دیں`);
+  }
+
+  tips.push('تنخواہ آتے ہی بچت کا پیسہ الگ اکاؤنٹ میں ڈالیں — پھر خرچ کریں');
+  tips.push('بیٹے کی اسکول فیس کے لیے ابھی سے الگ بچت شروع کریں');
+
+  list.innerHTML = tips.map(t => `
+    <li><span class="dot">●</span> ${t}</li>
+  `).join('');
+}
+
+// ─── Salary Increase Calculator ───────────────────────────────────────────────
+
+function calcIncrease() {
+  const newSal = parseFloat(document.getElementById('newSalaryInput').value) || 0;
+  const oldSal = getSalary();
+  const grid = document.getElementById('distributionGrid');
+  const badge = document.getElementById('diffBadge');
+  const applyBtn = document.getElementById('applyBtn');
+
+  if (!newSal || newSal === oldSal) {
+    grid.innerHTML = '';
+    badge.style.display = 'none';
+    applyBtn.style.display = 'none';
+    return;
+  }
+
+  const diff = newSal - oldSal;
+  badge.style.display = 'block';
+  badge.className = 'increase-diff-badge' + (diff < 0 ? ' negative' : '');
+  badge.textContent = (diff >= 0 ? '+' : '') + '₨' + Math.abs(diff).toLocaleString();
+
+  const currentTotal = categories.reduce((s, c) => s + c.amount, 0);
+
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const ratio = currentTotal > 0 ? cat.amount / currentTotal : 0;
+    const suggested = Math.round((ratio * newSal) / 100) * 100;
+    const change = suggested - cat.amount;
+    const changeLabel = change > 0
+      ? '+₨' + change.toLocaleString() + ' ↑'
+      : change < 0
+        ? '-₨' + Math.abs(change).toLocaleString() + ' ↓'
+        : 'کوئی تبدیلی نہیں';
+    const changeClass = change > 0 ? 'up' : change < 0 ? 'down' : 'same';
+
+    const row = document.createElement('div');
+    row.className = 'dist-row';
+    row.innerHTML =
+      '<div class="dist-left">' +
+        '<span class="dist-icon">' + cat.icon + '</span>' +
+        '<div>' +
+          '<div class="dist-name">' + cat.name + '</div>' +
+          '<div class="dist-pct">' + Math.round(ratio * 100) + '% حصہ</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dist-right">' +
+        '<div class="dist-amount">₨' + suggested.toLocaleString() + '</div>' +
+        '<div class="dist-change ' + changeClass + '">' + changeLabel + '</div>' +
+      '</div>';
+    grid.appendChild(row);
+  });
+
+  applyBtn.style.display = 'block';
+}
+
+function applyNewSalary() {
+  const newSal = parseFloat(document.getElementById('newSalaryInput').value) || 0;
+  if (!newSal) return;
+
+  const currentTotal = categories.reduce((s, c) => s + c.amount, 0);
+
+  categories.forEach(cat => {
+    const ratio = currentTotal > 0 ? cat.amount / currentTotal : 0;
+    cat.amount = Math.round((ratio * newSal) / 100) * 100;
+    cat.suggested = cat.amount;
+  });
+
+  document.getElementById('salaryInput').value = newSal;
+  document.getElementById('newSalaryInput').value = '';
+  document.getElementById('distributionGrid').innerHTML = '';
+  document.getElementById('diffBadge').style.display = 'none';
+  document.getElementById('applyBtn').style.display = 'none';
+
+  recalculate();
+}
+
+// Init
+recalculate();
+</script>
+</body>
+</html>
